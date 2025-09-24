@@ -1,17 +1,35 @@
 package main
 
-func main(){
-	//connect to redis stream
-	message := ""
-	// on message 
-		if message == "open_order"{
-		
-		}
-		// price update
+import (
+	"context"
+	"fmt"
+	"log"
 
-		// if message == create_user
+	"github.com/redis/go-redis/v9"
+)
 
-		// if message == long_buy
+func main() {
+	ctx := context.Background()
+	rdb := redis.NewClient(&redis.Options{
+		Addr: "localhost:6379",
+		DB:   0, // default DB
+	})
 
-		// close an order 
+	streamKey := "mystream"
+	messages, err := rdb.XRead(ctx, &redis.XReadArgs{
+		Streams: []string{streamKey, "0"},
+		Count:   1,
+		Block:   0, // 0 = wait indefinitely
+	}).Result()
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println(messages)
+
+	for _, value := range messages {
+		fmt.Println(value)
+	}
+
 }
